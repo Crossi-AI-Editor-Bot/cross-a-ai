@@ -242,7 +242,7 @@ const AdminPanel = () => {
     }
   };
 
-  const handleAddModel = async (modelId: string, label: string, folder?: string) => {
+  const handleAddModel = async (modelId: string, label: string, folder?: string, systemPrompt?: string) => {
     try {
       const targetFolder = folder || "Beta";
       const { data, error } = await supabase
@@ -255,9 +255,9 @@ const AdminPanel = () => {
           public_access: folder === "Call Models" ? true : false,
           folder: targetFolder,
           image_cost: 0,
-          system_prompt: folder === "Call Models" 
+          system_prompt: systemPrompt ?? (folder === "Call Models" 
             ? "You are a helpful voice assistant. Keep your responses concise and conversational since they will be spoken aloud. Avoid using markdown, lists, or special formatting. Respond naturally as if having a phone conversation."
-            : null,
+            : null),
         })
         .select()
         .single();
@@ -303,9 +303,9 @@ const AdminPanel = () => {
         setModels((prev) => [...prev, newModel]);
         setSelectedModelId(data.id);
         
-        if (folder === "Call Models" && !customFolders.includes("Call Models")) {
-          await supabase.from("admin_folders").insert({ path: "Call Models" });
-          setCustomFolders((prev) => [...prev, "Call Models"]);
+        if (folder && folder !== "Beta" && !customFolders.includes(folder)) {
+          await supabase.from("admin_folders").insert({ path: folder });
+          setCustomFolders((prev) => [...prev, folder]);
         }
         
         toast({

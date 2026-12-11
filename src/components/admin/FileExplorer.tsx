@@ -26,6 +26,7 @@ import {
   MAGIC_HOUR_AUDIO_ENDPOINTS,
   isMagicHourModel,
 } from "@/lib/externalModels";
+import { AI_GIRLFRIEND_FOLDER, AI_GIRLFRIEND_MODEL_ID, AI_GIRLFRIEND_SYSTEM_PROMPT } from "@/lib/aiGirlfriend";
 
 const IMAGE_MODELS = ['google/gemini-2.5-flash-image', 'google/gemini-3-pro-image-preview'];
 
@@ -66,7 +67,7 @@ interface FileExplorerProps {
   folders: string[];
   onCreateFolder: (name: string) => void;
   onDeleteFolder: (name: string) => void;
-  onAddModel?: (modelId: string, label: string, folder?: string) => void;
+  onAddModel?: (modelId: string, label: string, folder?: string, systemPrompt?: string) => void;
 }
 
 interface FolderNode {
@@ -121,6 +122,7 @@ export const FileExplorer = ({
   const [newOpenRouterId, setNewOpenRouterId] = useState("");
   const [showAddCfModel, setShowAddCfModel] = useState(false);
   const [showAddClaudeModel, setShowAddClaudeModel] = useState(false);
+  const [showAddGirlfriendModel, setShowAddGirlfriendModel] = useState(false);
   const [selectedClaude, setSelectedClaude] = useState<string>(CLAUDE_MODELS[0].id);
   const [showAddVideoModel, setShowAddVideoModel] = useState(false);
   const [selectedVideoSlug, setSelectedVideoSlug] = useState<string>(MAGIC_HOUR_VIDEO_ENDPOINTS[0].slug);
@@ -176,6 +178,14 @@ export const FileExplorer = ({
       onAddModel(selectedClaude, label);
       setNewModelLabel("");
       setShowAddClaudeModel(false);
+    }
+  };
+
+  const handleAddGirlfriendModel = () => {
+    if (newModelLabel.trim() && onAddModel) {
+      onAddModel(AI_GIRLFRIEND_MODEL_ID, newModelLabel.trim(), AI_GIRLFRIEND_FOLDER, AI_GIRLFRIEND_SYSTEM_PROMPT);
+      setNewModelLabel("");
+      setShowAddGirlfriendModel(false);
     }
   };
 
@@ -524,6 +534,16 @@ export const FileExplorer = ({
                 <Plus className="h-3 w-3 mr-1" />
                 Claude
               </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs"
+                onClick={() => setShowAddGirlfriendModel(true)}
+                title="Add AI Girlfriend Model"
+              >
+                <Plus className="h-3 w-3 mr-1" />
+                Girlfriend
+              </Button>
             </>
           )}
           <Button
@@ -559,6 +579,30 @@ export const FileExplorer = ({
               <Save className="h-3 w-3" />
             </Button>
             <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => setShowAddModel(false)}>
+              <X className="h-3 w-3" />
+            </Button>
+          </div>
+        )}
+
+        {/* Add new AI girlfriend model input */}
+        {showAddGirlfriendModel && (
+          <div className="flex items-center gap-1 px-2 py-1 bg-muted/50 rounded-md mb-2">
+            <FileText className="h-4 w-4 text-primary shrink-0" />
+            <Input
+              autoFocus
+              value={newModelLabel}
+              onChange={(e) => setNewModelLabel(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleAddGirlfriendModel();
+                if (e.key === "Escape") setShowAddGirlfriendModel(false);
+              }}
+              className="h-8 text-xs"
+              placeholder="AI girlfriend name..."
+            />
+            <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={handleAddGirlfriendModel} title="Save AI girlfriend model">
+              <Save className="h-3 w-3" />
+            </Button>
+            <Button variant="ghost" size="sm" className="h-8 w-8 p-0" onClick={() => setShowAddGirlfriendModel(false)} title="Cancel">
               <X className="h-3 w-3" />
             </Button>
           </div>
